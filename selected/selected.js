@@ -21,3 +21,14 @@ async function loadQueue(){
  }
 }
 loadQueue();
+
+function revealPortfolio(){
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const observer=new IntersectionObserver((entries)=>{
+  for(const {isIntersecting,target} of entries) if(isIntersecting){
+   target.classList.add('reveal-in');observer.unobserve(target);
+  }
+ },{threshold:.17});
+ for(const node of document.querySelectorAll('.art figure, .panel'))observer.observe(node);
+}
+revealPortfolio();
