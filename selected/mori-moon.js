@@ -22,7 +22,7 @@
   character.className = 'mori-character';
   for (const pose of ['walk-a', 'walk-b', 'idle', 'coffee', 'dance', 'sleep']) {
     const img = document.createElement('img');
-    img.src = asset('mori-' + pose + '.svg');
+    img.src = asset('mori-' + pose + '.svg?v=lunar-wardrobe');
     img.alt = '';
     img.width = 64;
     img.height = 68;

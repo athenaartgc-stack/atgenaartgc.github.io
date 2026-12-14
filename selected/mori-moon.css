@@ -40,3 +40,14 @@
 @keyframes mori-dance{0%,100%{transform:translateX(-5px) rotate(-7deg)}25%{transform:translate(0,-4px) rotate(0)}50%{transform:translateX(5px) rotate(7deg)}75%{transform:translate(0,-4px) rotate(0)}}
 @keyframes mori-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.mori-moon .mori-dance,.mori-moon .mori-sleep{animation:none!important}}
+
+/* These scenic layers stay in Mori's existing decorative, non-clickable area. */
+.mori-moon .mori-stage::before{content:"";position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 100%;background-position:right center;image-rendering:pixelated}
+.mori-moon[data-pose=coffee] .mori-stage::before{background-image:url("mori-scene-cafe.svg")}
+.mori-moon[data-pose=dance] .mori-stage::before{background-image:url("mori-scene-dance.svg")}
+.mori-moon[data-pose=sleep] .mori-stage::before{background-image:url("mori-scene-sleep.svg")}
+.mori-moon[data-pose=coffee] .mori-character{right:26%}
+.mori-moon[data-pose=coffee] .mori-coffee{animation:mori-sip 2s steps(2,end) infinite;transform-origin:50% 85%}
+@keyframes mori-sip{0%,100%{transform:rotate(-3deg)}45%,60%{transform:translateY(-2px) rotate(3deg)}}
+@media(max-width:720px){.mori-moon .mori-stage::before{background-position:right bottom;background-size:100% auto}}
+@media(prefers-reduced-motion:reduce){.mori-moon .mori-coffee{animation:none!important}}
