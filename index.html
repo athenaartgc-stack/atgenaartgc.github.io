@@ -309,6 +309,12 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:60px 0 52px}
   color:rgba(255,255,255,.35);font-size:.75rem;letter-spacing:.08em;
 }
 
+.credited-comm{margin:0;min-width:0}
+.credited-comm > .gitem{width:100%}
+.comm-credit{padding:.55rem .5rem;color:#ece5f0;font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
+.lightbox.has-comm-credit img{max-height:calc(100dvh - 7.5rem)}
+.lb-credit{position:fixed;bottom:2.35rem;left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,42rem);padding:.45rem .65rem;color:#fff;background:#18151e;border-radius:.2rem;text-align:center;font-size:.85rem;line-height:1.4;z-index:1003}
+
 /* ── READER ── */
 .reader{display:none;position:fixed;inset:0;z-index:1000;background:rgba(5,5,5,.97);flex-direction:column;align-items:center;overflow-y:auto;padding:56px 16px 40px}
 .reader.open{display:flex}
@@ -746,6 +752,7 @@ footer span{color:var(--gold)}
   <img id="lb-img" src="" alt="">
   <button class="lb-next" onclick="lbNav(1,event)">›</button>
   <div class="lb-count" id="lb-count"></div>
+  <div class="lb-credit" id="lb-credit" hidden></div>
 </div>
 
 <div class="lb-wm" id="lb-wm"></div>
@@ -926,6 +933,7 @@ function setLang(lang) {
   const activeBtn = document.querySelector('.nav-btn.active');
   if (activeBtn) RENDERS[activeBtn.dataset.sec]();
   if (typeof renderQueue === 'function') renderQueue();
+  if (document.getElementById('lightbox').classList.contains('open')) updateLBCredit();
 }
 
 function toggleLang() {
@@ -959,6 +967,7 @@ const ILLUS = [
   "assets/web/fbde29879e4eb3f3.webp"
 ];
 const COMM = [
+  "assets/web/commission-group-lineart-hinomaru.webp",
   "assets/web/03572d48b6c98c6e.webp",
   "assets/web/45a380045622724a.webp",
   "assets/web/314abe4543284b41.webp",
@@ -972,6 +981,15 @@ const COMM = [
   "assets/web/958d270eefd18f34.webp",
   "assets/web/5b1fccc73050034e.webp"
 ];
+const COMM_CREDITS = {
+  "assets/web/commission-group-lineart-hinomaru.webp": {
+    name: {en: 'Character ensemble', th: 'ภาพรวมกลุ่มตัวละคร'},
+    credit: {
+      en: 'Line art: Hinomaru Zawanobori Zatoru · Colors: AthenaART',
+      th: 'ลายเส้น: Hinomaru Zawanobori Zatoru · ลงสี: AthenaART'
+    }
+  }
+};
 const NSFW_FILES = [
   "assets/web/166c9f28899d4b78.webp",
   "assets/web/425dfa5df820a1a5.webp",
@@ -1141,6 +1159,7 @@ const PROJECTS = [
   }
 ];
 const THUMBS = {
+  "assets/web/commission-group-lineart-hinomaru.webp": "assets/web/commission-group-lineart-hinomaru-thumb.webp",
   "assets/web/deca923f2133359a.webp": "assets/web/deca923f2133359a-thumb.webp",
   "assets/web/af94a644e28653f0.webp": "assets/web/af94a644e28653f0-thumb.webp",
   "assets/web/16b201e513c08bce.webp": "assets/web/16b201e513c08bce-thumb.webp",
@@ -1309,7 +1328,8 @@ function makeGItem(src, idx, pool) {
 function makeCommGItem(src, idx, pool) {
   const d = document.createElement('div');
   d.className = 'gitem';
-  const name = ART_NAMES[src] || 'Artwork';
+  const attribution = COMM_CREDITS[src];
+  const name = attribution ? attribution.name[currentLang] : ART_NAMES[src] || 'Artwork';
   d.innerHTML = `<div class="gold-corner"></div>
     <img src="${q(thumb(src))}" alt="${name}" loading="lazy"
       onerror="this.parentNode.style.display='none'"
@@ -1317,10 +1337,17 @@ function makeCommGItem(src, idx, pool) {
       style="user-select:none;-webkit-user-drag:none">
     <div class="comm-wm"></div>
     <div class="glabel">${name}</div>
-    <div class="comm-badge">© AthenaART</div>`;
+    ${attribution ? '' : '<div class="comm-badge">© AthenaART</div>'}`;
   d.onclick = () => openLB(pool, idx);
-  keyboardCard(d, name);
-  return d;
+  keyboardCard(d, attribution ? name + ' · ' + attribution.credit[currentLang] : name);
+  if (!attribution) return d;
+  const figure = document.createElement('figure');
+  figure.className = 'credited-comm';
+  const caption = document.createElement('figcaption');
+  caption.className = 'comm-credit';
+  caption.textContent = attribution.credit[currentLang];
+  figure.append(d, caption);
+  return figure;
 }
 
 function fillCommGrid(id, imgs) {
@@ -1422,6 +1449,17 @@ function showSec(btn, key) {
 
 // ── LIGHTBOX ─────────────────────────────────────────────────────────────
 let lbPool=[], lbIdx=0;
+function updateLBCredit() {
+  const attribution = lbPool === COMM ? COMM_CREDITS[lbPool[lbIdx]] : null;
+  const credit = document.getElementById('lb-credit');
+  const artwork = document.getElementById('lb-img');
+  credit.hidden = !attribution;
+  credit.textContent = attribution ? attribution.credit[currentLang] : '';
+  artwork.alt = attribution ? attribution.name[currentLang] : '';
+  if (attribution) artwork.setAttribute('aria-describedby', 'lb-credit');
+  else artwork.removeAttribute('aria-describedby');
+  document.getElementById('lightbox').classList.toggle('has-comm-credit', Boolean(attribution));
+}
 function openLB(pool,idx){
   lbPool=pool; lbIdx=idx;
   document.getElementById('lb-img').src=pool[idx];
@@ -1489,8 +1527,9 @@ let _lbIsComm = false;
 window.openLB = function(pool, idx) {
   _lbIsComm = pool === COMM;
   document.getElementById('lb-wm').classList.toggle('active', _lbIsComm);
-  document.getElementById('lb-wm-badge').classList.toggle('active', _lbIsComm);
+  document.getElementById('lb-wm-badge').classList.toggle('active', _lbIsComm && !COMM_CREDITS[pool[idx]]);
   _lbOpen0(pool, idx);
+  updateLBCredit();
 };
 
 // Also patch lbNav to keep watermark state
@@ -1498,7 +1537,8 @@ const _lbNav0 = lbNav;
 window.lbNav = function(d, e) {
   _lbNav0(d, e);
   document.getElementById('lb-wm').classList.toggle('active', _lbIsComm);
-  document.getElementById('lb-wm-badge').classList.toggle('active', _lbIsComm);
+  document.getElementById('lb-wm-badge').classList.toggle('active', _lbIsComm && !COMM_CREDITS[lbPool[lbIdx]]);
+  updateLBCredit();
 };
 
 // Hide watermark when lightbox closes
